@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import {
+  CORS_PREFLIGHT_HEADERS,
+  CORS_RESPONSE_HEADERS,
+  isCorsEnabledPath,
+} from "@/lib/cors";
 
 function getEndpointOrigins(): string {
   const origins = [
@@ -20,6 +25,15 @@ function getEndpointOrigins(): string {
 }
 
 export function middleware(request: NextRequest) {
+  const corsEnabled = isCorsEnabledPath(request.nextUrl.pathname);
+  // Answer a preflight directly; it never reaches a route handler.
+  if (corsEnabled && request.method === "OPTIONS") {
+    return new NextResponse(null, {
+      status: 204,
+      headers: CORS_PREFLIGHT_HEADERS,
+    });
+  }
+
   const nonce = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString(
     "base64"
   );
@@ -49,6 +63,11 @@ export function middleware(request: NextRequest) {
   });
   response.headers.set("x-nonce", nonce);
   response.headers.set("Content-Security-Policy", contentSecurityPolicy);
+  if (corsEnabled && (request.method === "GET" || request.method === "HEAD")) {
+    for (const [name, value] of Object.entries(CORS_RESPONSE_HEADERS)) {
+      response.headers.set(name, value);
+    }
+  }
 
   return response;
 }
