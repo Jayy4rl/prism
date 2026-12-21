@@ -101,6 +101,8 @@ export interface AccountBalance {
 export interface Signer {
   key: string;
   weight: number;
+  /** Horizon's signer type: `ed25519_public_key`, `preauth_tx` or `sha256_hash`. */
+  type?: string;
 }
 
 export interface AccountRecord {
