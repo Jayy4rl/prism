@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Account, MuxedAccount, StrKey } from "@stellar/stellar-sdk";
+import { Account, Asset, Keypair, MuxedAccount, StrKey } from "@stellar/stellar-sdk";
 import { resolveSearchRoute } from "./search";
 
 const TX = "a".repeat(64);
