@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getContractWasmInfo, simulateInvocation } from "@/lib/soroban";
 import { coerceArgInput } from "@/lib/xdr";
 import { rateLimitRequest } from "@/lib/rate-limit";
-import { isContractId } from "@/lib/strkey-validation";
+import { isAccountId, isContractId } from "@/lib/strkey-validation";
 import {
   simulateInputError,
   MAX_SIMULATE_BYTES,
@@ -31,6 +31,8 @@ interface SimulateBody {
    * coercion quality as the UI without having to supply the types themselves.
    */
   types?: ContractTypeDef[];
+  /** Optional G… account to use as the transaction source. */
+  source?: string;
 }
 
 /** An argument needs a string `value`; `type` is optional, but a string when given. */
@@ -138,6 +140,17 @@ export async function POST(req: Request, { params }: Params) {
     );
   }
 
+  const source = body.source;
+  if (
+    source !== undefined &&
+    (typeof source !== "string" || !isAccountId(source))
+  ) {
+    return NextResponse.json(
+      { error: "source must be a G… account address" },
+      { status: 400 }
+    );
+  }
+
   const functionName = body.functionName;
   const args = body.args ?? [];
   if (!Array.isArray(args)) {
@@ -207,7 +220,9 @@ export async function POST(req: Request, { params }: Params) {
         types
       )
     );
-    const result = await simulateInvocation(params.id, functionName, scArgs);
+    const result = source
+      ? await simulateInvocation(params.id, functionName, scArgs, source)
+      : await simulateInvocation(params.id, functionName, scArgs);
     return NextResponse.json(result);
   } catch (err) {
     return NextResponse.json(

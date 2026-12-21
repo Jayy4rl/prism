@@ -1,6 +1,17 @@
 import { Asset } from "@stellar/stellar-sdk";
 import { splitMuxedAddress } from "./muxed";
 
+/** Every format `resolveSearchRoute` recognises, with a short example of each. */
+export const SEARCH_FORMATS: { label: string; example: string }[] = [
+  { label: "Transaction hash", example: "64 hex characters, like 3389e9f0…" },
+  { label: "Contract ID", example: "CA3D5KRY…" },
+  { label: "Account address", example: "GA5ZSEJY…" },
+  { label: "Muxed account address", example: "MA5ZSEJY…" },
+  { label: "Ledger sequence", example: "123456" },
+  { label: "Native asset", example: "XLM or native" },
+  { label: "Issued asset", example: "USDC:GA5ZSEJY…" },
+];
+
 /**
  * Resolves a raw search query to a Next.js route string, or null when the
  * query matches no known format. The SearchBar and the /search page both call

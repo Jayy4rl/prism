@@ -8,6 +8,7 @@ import {
   rpc,
   xdr,
 } from "@stellar/stellar-sdk";
+import { isAccountId } from "./strkey-validation";
 import type {
   ContractEvent,
   ContractInfo,
@@ -800,11 +801,19 @@ export interface SimulationResult {
 export async function simulateInvocation(
   contractId: string,
   functionName: string,
-  args: xdr.ScVal[]
+  args: xdr.ScVal[],
+  /** G… account to simulate as. A random, unfunded one is used when left out. */
+  sourceAddress?: string
 ): Promise<SimulationResult> {
   try {
     const network = config.networkPassphrase;
-    const source = new Account(Keypair.random().publicKey(), "0");
+    if (sourceAddress !== undefined && !isAccountId(sourceAddress)) {
+      return { success: false, error: "Invalid source account address" };
+    }
+    // A chosen account is loaded so the transaction carries its real sequence number.
+    const source = sourceAddress
+      ? await server().getAccount(sourceAddress)
+      : new Account(Keypair.random().publicKey(), "0");
     const contract = new Contract(contractId);
     const tx = new TransactionBuilder(source, {
       fee: BASE_FEE,

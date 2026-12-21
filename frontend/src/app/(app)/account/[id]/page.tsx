@@ -1,5 +1,6 @@
 import { getAccount, isNotFound } from "@/lib/horizon";
 import { getIndexedContractsByCreator } from "@/lib/indexed-db";
+import AccountDataEntries from "@/components/AccountDataEntries";
 import CopyButton from "@/components/CopyButton";
 import DetailRow from "@/components/DetailRow";
 import AccountBalancesTable from "@/components/AccountBalancesTable";
