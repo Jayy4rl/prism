@@ -103,6 +103,13 @@ export interface Signer {
   weight: number;
 }
 
+export interface AccountDataEntry {
+  name: string;
+  value: string;
+  /** `text` when the bytes are printable UTF-8, otherwise `hex`. */
+  encoding: "text" | "hex";
+}
+
 export interface AccountRecord {
   id: string;
   sequence: string;
@@ -116,6 +123,8 @@ export interface AccountRecord {
     authClawbackEnabled: boolean;
   };
   balances: AccountBalance[];
+  /** `manage_data` entries, decoded for display. */
+  dataEntries?: AccountDataEntry[];
   signerCount: number;
   signers?: Signer[];
   homeDomain?: string;

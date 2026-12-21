@@ -35,4 +35,22 @@ describe("IndexerGapsNotice", () => {
       renderToStaticMarkup(createElement(IndexerGapsNotice, { gaps: [] }))
     ).toBe("");
   });
+
+  it("collapses 50 gaps to a summary and the five most recent ranges", () => {
+    const gaps: IndexedGap[] = Array.from({ length: 50 }, (_, i) => ({
+      fromLedger: i * 100,
+      toLedger: i * 100 + 9,
+      reason: "indexer restart",
+      createdAt: "2026-11-21T10:00:00Z",
+    }));
+    const html = renderToStaticMarkup(
+      createElement(IndexerGapsNotice, { gaps })
+    );
+
+    expect(html).toContain("skipped 50 ranges (500 ledgers missing)");
+    expect(html.match(/<li/g)).toHaveLength(5);
+    expect(html).toContain("No data for ledgers 4900–4909");
+    expect(html).not.toContain("No data for ledgers 4400–4409");
+    expect(html).toContain("Show all 50 ranges");
+  });
 });

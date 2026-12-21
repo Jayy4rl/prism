@@ -1,3 +1,4 @@
+import { decodeDataValue } from "./data-entry";
 import type {
   AccountRecord,
   LedgerRecord,
@@ -197,6 +198,8 @@ interface HorizonAccount {
     auth_clawback_enabled: boolean;
   };
   balances: HorizonBalance[];
+  /** `manage_data` entries: name to base64 value. */
+  data?: Record<string, string>;
   signers?: HorizonSigner[];
   home_domain?: string;
   sponsor?: string;
@@ -401,6 +404,12 @@ function mapAccount(r: HorizonAccount): AccountRecord {
       isAuthorized: b.is_authorized,
       liabilities: b.liabilities,
     })),
+    dataEntries: r.data
+      ? Object.entries(r.data).map(([name, value]) => ({
+          name,
+          ...decodeDataValue(value),
+        }))
+      : undefined,
     signerCount: r.signers?.length ?? 0,
     signers: r.signers?.map((s) => ({ key: s.key, weight: s.weight })),
     homeDomain: r.home_domain,

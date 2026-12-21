@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import SearchBar from "@/components/SearchBar";
 import { config } from "@/lib/config";
-import { resolveSearchRoute } from "@/lib/search";
+import { resolveSearchRoute, SEARCH_FORMATS } from "@/lib/search";
 
 interface Props {
   searchParams: { q?: string };
@@ -21,11 +21,16 @@ export default function SearchPage({ searchParams }: Props) {
       <h1 className="text-2xl font-bold mb-6">Search</h1>
       <SearchBar initialValue={query} />
       {query && (
-        <p className="text-prism-muted mt-6 text-sm">
-          No match for &quot;{query}&quot;. Try a transaction hash, a contract
-          ID (starts with C), an account address (starts with G), or a ledger
-          sequence number.
-        </p>
+        <div className="text-prism-muted mt-6 text-sm">
+          <p>No match for &quot;{query}&quot;. Try one of these:</p>
+          <ul className="list-disc list-inside mt-2 space-y-0.5">
+            {SEARCH_FORMATS.map((format) => (
+              <li key={format.label}>
+                {format.label}: <span className="font-mono">{format.example}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 import { getAccount, isNotFound } from "@/lib/horizon";
 import { getIndexedContractsByCreator } from "@/lib/indexed-db";
+import AccountDataEntries from "@/components/AccountDataEntries";
 import CopyButton from "@/components/CopyButton";
 import DetailRow from "@/components/DetailRow";
 import { balanceLabel, formatNumber, shortHash } from "@/lib/format";
@@ -155,6 +156,10 @@ export default async function AccountPage({ params, searchParams }: Props) {
             </table>
           </div>
         </>
+      )}
+
+      {account.dataEntries && account.dataEntries.length > 0 && (
+        <AccountDataEntries entries={account.dataEntries} />
       )}
 
       <h2 className="text-lg font-semibold mb-3">Balances</h2>

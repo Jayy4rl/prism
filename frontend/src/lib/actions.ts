@@ -80,7 +80,9 @@ export async function simulateInvocationAction(
   // parsed them rather than re-fetching the WASM on every simulation. They
   // only shape argument encoding for a read-only simulation, so the worst a
   // wrong one can do is produce a call the contract rejects.
-  types: ContractTypeDef[] = []
+  types: ContractTypeDef[] = [],
+  /** Optional G… account to simulate as. */
+  sourceAddress?: string
 ): Promise<SimulationResult> {
   if (!isContractId(contractId)) {
     return { success: false, error: "Invalid contract ID" };
@@ -89,7 +91,10 @@ export async function simulateInvocationAction(
     const tooLarge = simulateInputError(args, types);
     if (tooLarge) return { success: false, error: tooLarge };
     const scArgs = args.map((a) => coerceArgInput(a.value, a.type, types));
-    return await simulateInvocation(contractId, functionName, scArgs);
+    const source = sourceAddress?.trim();
+    return source
+      ? await simulateInvocation(contractId, functionName, scArgs, source)
+      : await simulateInvocation(contractId, functionName, scArgs);
   } catch (err) {
     return {
       success: false,

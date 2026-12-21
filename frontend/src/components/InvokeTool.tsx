@@ -32,6 +32,7 @@ export default function InvokeTool({
   const [values, setValues] = useState<Record<string, string>>({});
   const [jsonErrors, setJsonErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<SimulationResult | null>(null);
+  const [source, setSource] = useState("");
   const [pending, startTransition] = useTransition();
 
   function handleSelect(name: string) {
@@ -91,7 +92,8 @@ export default function InvokeTool({
         contractId,
         fn.name,
         args,
-        types
+        types,
+        source.trim() || undefined
       );
       setResult(res);
     });
@@ -173,6 +175,24 @@ export default function InvokeTool({
             })}
           </div>
         )}
+
+        <div className="flex flex-col gap-1">
+          <label
+            htmlFor="source-account"
+            className="text-xs font-mono text-prism-muted"
+          >
+            Source account (optional)
+          </label>
+          <input
+            id="source-account"
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+            placeholder="G… — leave empty for a random account"
+            spellCheck={false}
+            autoComplete="off"
+            className="bg-prism-bg border border-prism-border rounded-lg px-3 py-2 text-xs font-mono outline-none focus:border-prism-accent"
+          />
+        </div>
 
         <button
           type="submit"

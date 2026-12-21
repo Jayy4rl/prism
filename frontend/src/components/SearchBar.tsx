@@ -55,7 +55,7 @@ export default function SearchBar({ initialValue = "" }: Props) {
         type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search tx, contract, account, ledger — press / to focus"
+        placeholder="Search tx, contract, account (G/M), ledger, XLM, CODE:ISSUER — press / to focus"
         className="flex-1 bg-prism-bg border border-prism-border rounded-lg px-4 py-2 text-sm outline-none focus:border-prism-accent font-mono placeholder:font-sans placeholder:text-prism-muted"
       />
       <button

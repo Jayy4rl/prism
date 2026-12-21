@@ -252,6 +252,10 @@ const document = {
                 type: "object",
                 properties: {
                   function: { type: "string", description: "Function name" },
+                  source: {
+                    type: "string",
+                    description: "Optional G… account to simulate as",
+                  },
                   args: {
                     type: "array",
                     description: "Function arguments as ScVal display strings",
