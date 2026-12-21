@@ -1,3 +1,4 @@
+import { Asset } from "@stellar/stellar-sdk";
 import { splitMuxedAddress } from "./muxed";
 
 /**
@@ -14,6 +15,8 @@ import { splitMuxedAddress } from "./muxed";
  *  - Muxed account address: starts with M, 69 base-32 chars total. Routes to
  *    its base G account, with the muxed ID in `?muxed=`.
  *  - Ledger sequence: one or more decimal digits
+ *  - Federation address (`name*domain`): not routed here; the /search page
+ *    resolves it on the server (SEP-2)
  *  - Asset (needs networkPassphrase): `native` or `XLM`, or `CODE:ISSUER`,
  *    routed to the asset's Stellar Asset Contract
  */
