@@ -411,7 +411,11 @@ function mapAccount(r: HorizonAccount): AccountRecord {
         }))
       : undefined,
     signerCount: r.signers?.length ?? 0,
-    signers: r.signers?.map((s) => ({ key: s.key, weight: s.weight })),
+    signers: r.signers?.map((s) => ({
+      key: s.key,
+      weight: s.weight,
+      type: s.type,
+    })),
     homeDomain: r.home_domain,
     sponsor: r.sponsor,
     numSponsoring: r.num_sponsoring,

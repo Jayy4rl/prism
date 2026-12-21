@@ -1,19 +1,28 @@
 import { redirect } from "next/navigation";
 import SearchBar from "@/components/SearchBar";
 import { config } from "@/lib/config";
-import { resolveSearchRoute, SEARCH_FORMATS } from "@/lib/search";
+import { isFederationAddress, resolveFederationAddress } from "@/lib/federation";
+import { resolveSearchRoute } from "@/lib/search";
 
 interface Props {
-  searchParams: { q?: string };
+  searchParams: Promise<{ q?: string }>;
 }
 
-export default function SearchPage({ searchParams }: Props) {
-  const query = (searchParams.q ?? "").trim();
+export default async function SearchPage({ searchParams }: Props) {
+  const query = ((await searchParams).q ?? "").trim();
+  let federationError: string | null = null;
 
   if (query) {
     const route = resolveSearchRoute(query, config.networkPassphrase);
     // Only redirect if the route is not /search itself (avoid infinite loop)
     if (route && !route.startsWith("/search")) redirect(route);
+
+    // `name*domain` is resolved on the server through the domain's federation server (SEP-2).
+    if (isFederationAddress(query)) {
+      const result = await resolveFederationAddress(query);
+      if (result.ok) redirect(`/account/${result.accountId}`);
+      federationError = result.message;
+    }
   }
 
   return (
@@ -21,16 +30,13 @@ export default function SearchPage({ searchParams }: Props) {
       <h1 className="text-2xl font-bold mb-6">Search</h1>
       <SearchBar initialValue={query} />
       {query && (
-        <div className="text-prism-muted mt-6 text-sm">
-          <p>No match for &quot;{query}&quot;. Try one of these:</p>
-          <ul className="list-disc list-inside mt-2 space-y-0.5">
-            {SEARCH_FORMATS.map((format) => (
-              <li key={format.label}>
-                {format.label}: <span className="font-mono">{format.example}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <p
+          role={federationError ? "alert" : undefined}
+          className="text-prism-muted mt-6 text-sm"
+        >
+          {federationError ??
+            `No match for "${query}". Try a transaction hash, a contract ID (starts with C), an account address (starts with G), a federation address (name*example.com), or a ledger sequence number.`}
+        </p>
       )}
     </div>
   );

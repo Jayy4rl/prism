@@ -1,6 +1,6 @@
 // Display formatting utilities for Prism
 
-import type { AccountBalance } from "@/types";
+import type { AccountBalance, Signer } from "@/types";
 
 /** Shorten a hash or address: "GABCD...XYZ" */
 export function shortHash(hash: string, chars = 6): string {
@@ -111,3 +111,28 @@ export function timeAgo(iso: string): string {
   return `${Math.floor(diff / 86400)}d ago`;
 }
 
+/** A readable label for a signer's Horizon type. */
+export function signerTypeLabel(type: string | undefined): string {
+  switch (type) {
+    case "ed25519_public_key":
+      return "Account key (ed25519)";
+    case "preauth_tx":
+      return "Pre-auth transaction";
+    case "sha256_hash":
+      return "hash(x)";
+    default:
+      return type ?? "Unknown";
+  }
+}
+
+/** Only an ed25519 signer is an account, so only it can link to an account page. */
+export function signerAccountId(signer: Signer): string | null {
+  return signer.type === "ed25519_public_key" ? signer.key : null;
+}
+
+/** "buying X · selling Y" for a balance, or null when Horizon sent no liabilities. */
+export function liabilitiesLabel(balance: AccountBalance): string | null {
+  const { buying, selling } = balance.liabilities ?? {};
+  if (buying === undefined && selling === undefined) return null;
+  return `buying ${buying ?? "0"} · selling ${selling ?? "0"}`;
+}
