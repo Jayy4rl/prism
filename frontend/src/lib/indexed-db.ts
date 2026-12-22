@@ -176,6 +176,35 @@ export async function getIndexedContractsByCreator(
   }));
 }
 
+export interface IndexedWasmSibling {
+  contractId: string;
+  deploymentLedger: number;
+}
+
+/**
+ * Other contracts the indexer recorded as deployed from the same WASM, newest
+ * first. `total` counts them all, even when only `limit` are returned.
+ */
+export async function getIndexedContractsByWasmHash(
+  wasmHash: string,
+  excludeContractId: string,
+  limit: number
+): Promise<{ contracts: IndexedWasmSibling[]; total: number }> {
+  if (!isIndexerConfigured()) return { contracts: [], total: 0 };
+  const { rows } = await getPool().query(
+    `SELECT "contractId", "deploymentLedger", COUNT(*) OVER () AS total
+     FROM "Contract"
+     WHERE "wasmHash" = $1 AND "contractId" <> $2
+     ORDER BY "deploymentLedger" DESC, "contractId"
+     LIMIT $3`,
+    [wasmHash, excludeContractId, limit]
+  );
+  return {
+    contracts: rows.map((r) => ({ contractId: r.contractId, deploymentLedger: r.deploymentLedger })),
+    total: rows[0] ? Number(rows[0].total) : 0,
+  };
+}
+
 export interface IndexedEvent {
   eventId: string;
   type: string;

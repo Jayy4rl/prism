@@ -8,6 +8,7 @@ import {
   getFullStorageEntries,
 } from "@/lib/soroban";
 import {
+  getIndexedContractsByWasmHash,
   getIndexedGaps,
   getIndexedWasmUpgrades,
   getIndexerCursor,
@@ -22,7 +23,12 @@ import CopyButton from "@/components/CopyButton";
 import SectionHeader from "@/components/SectionHeader";
 import IndexerStatus from "@/components/IndexerStatus";
 import IndexerGapsNotice from "@/components/IndexerGapsNotice";
-import { EVENT_PAGE_SIZE, INVOCATION_PAGE_SIZE } from "@/lib/contract-lists";
+import ContractsSharingWasm from "@/components/ContractsSharingWasm";
+import {
+  EVENT_PAGE_SIZE,
+  INVOCATION_PAGE_SIZE,
+  WASM_SHARE_LIST_LIMIT,
+} from "@/lib/contract-lists";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +67,7 @@ export default async function ContractPage({ params }: Props) {
     historyGaps,
     indexerCursor,
     wasmUpgrades,
+    wasmSiblings,
   ] = await Promise.all([
     info?.executable === "wasm"
       ? getContractWasmInfo(contractId, info)
@@ -71,6 +78,9 @@ export default async function ContractPage({ params }: Props) {
     getIndexedGaps(),
     getIndexerCursor(),
     getIndexedWasmUpgrades(contractId),
+    info?.wasmHash
+      ? getIndexedContractsByWasmHash(info.wasmHash, contractId, WASM_SHARE_LIST_LIMIT)
+      : Promise.resolve({ contracts: [], total: 0 }),
   ]);
 
   const rpcFallback = !isIndexerConfigured();
@@ -100,6 +110,11 @@ export default async function ContractPage({ params }: Props) {
             wasmUpgrades={wasmUpgrades}
           />
         </section>
+
+        <ContractsSharingWasm
+          contracts={wasmSiblings.contracts}
+          total={wasmSiblings.total}
+        />
 
         {wasm && wasm.functions.length > 0 && (
           <section>
